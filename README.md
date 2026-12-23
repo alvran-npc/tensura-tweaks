@@ -42,27 +42,45 @@ tensura_mob_tweaks/
 Jar: `build/libs/tensura_mob_tweaks-1.0.0.jar` -> taruh di folder `mods/` bersama Tensura: Reincarnated dan Mysticism (server dan client).
 Dev run: `./gradlew runClient` / `./gradlew runServer`.
 
-## Config (`config/tensura_mob_tweaks-common.toml`)
-`leechLizardNeutral`, `barghestNeutral`, `barghestChaseRunningPlayers`, `barghestDetectionRange`, `houndDogSpiritWorldOnly`, plus `aggroReleaseDistance`, `aggroMemorySeconds`, ID override, `debugLog`.
+## Perilaku yang diimplementasikan
+| Mob | Overworld | Spirit World / dimensi lain |
+|---|---|---|
+| Leech Lizard | netral | netral (list dimensi kosong = semua) |
+| Barghest | netral + mengejar player yang sprint (sneak = lepas) | perilaku asli mod |
+| Hound Dog | netral | perilaku asli mod (hostile) |
 
-## Cara kerja ringkas
-- `EntityJoinLevelEvent` (server-side): buang semua `NearestAttackableTargetGoal` & `HurtByTargetGoal` lama dari `targetSelector`, tambah `NeutralHurtByTargetGoal` (prioritas 1) dan, untuk Barghest, `TargetRunningPlayerGoal` (prioritas 2). Pengecekan `instanceof` mencegah goal ganda.
-- `LivingChangeTargetEvent`: jaring pengaman, membatalkan targeting player yang bukan pembalasan / bukan pengejaran sah.
-- Hound Dog: `FinalizeSpawnEvent` + `PositionCheck` hanya memblokir tipe spawn NATURAL / CHUNK_GENERATION / PATROL di luar Spirit World. Fail-open jika ID dimensi salah.
+Netral ditentukan per dimensi lewat `leechLizardNeutralDimensions`, `barghestNeutralDimensions`, `houndDogNeutralDimensions`.
+`houndDogSpiritWorldOnly` sekarang default **false** (Hound Dog boleh ada di Overworld sebagai netral). Set true jika spawn alami harus dibatasi ke Spirit World.
+
+## Kalau mob MASIH menyerang player (diagnosa)
+1. Buka `logs/latest.log`, cari `[config] ... tidak ditemukan`. Itu berarti ID entity di config salah, dan tweak tidak jalan.
+2. Di game (OP): `/tensuratweaks find lizard`, `/tensuratweaks find barghest`, `/tensuratweaks find hound` -> salin ID asli ke `config/tensura_mob_tweaks-common.toml` bagian `[ids]`, restart.
+3. Dekati mob, jalankan `/tensuratweaks inspect`. Baris "dikenali addon" harus bukan TIDAK, dan "netral sekarang" harus true. Daftar `targetSelector` menunjukkan goal asli. Kirim output ini jika masih bermasalah.
+4. `/tensuratweaks dims` -> ID dimensi (untuk Spirit World).
+5. Mob yang spawn SEBELUM config/ID diperbaiki sudah terlanjur memakai goal lama; despawn/bunuh dulu atau pakai mob baru.
+
+## Config (`config/tensura_mob_tweaks-common.toml`)
+Toggle: `leechLizardNeutral`, `barghestNeutral`, `barghestChaseRunningPlayers`, `houndDogNeutral`, `houndDogSpiritWorldOnly`.
+Dimensi: `*NeutralDimensions`. Tuning: `barghestDetectionRange`, `aggroReleaseDistance`, `aggroMemorySeconds`, `blockUnprovokedDamage`, `keepTargetGoalNameFragments`. ID override dan `debugLog`.
+
+## Cara kerja (4 lapis)
+1. `EntityJoinLevelEvent`: hapus semua target goal bawaan (kecuali whitelist "Owner"), pasang `NeutralHurtByTargetGoal` (+ `TargetRunningPlayerGoal` untuk Barghest). Anti-duplikat.
+2. `LivingChangeTargetEvent`: tolak target player yang tidak sah.
+3. `EntityTickEvent.Post` (tiap 5 tick): bersihkan target player tidak sah dari AI custom/Brain.
+4. `LivingIncomingDamageEvent`: batalkan damage tanpa provokasi (bisa dimatikan lewat `blockUnprovokedDamage`).
+Mob jinak (punya owner) tidak disentuh.
 
 ## Checklist uji in-game
-- [ ] Log startup tidak menampilkan `[config] ... tidak ditemukan`.
-- [ ] Leech Lizard: berdiri/mendekat sampai dekat -> tidak menyerang. Pukul -> membalas. Jauhi 40+ blok atau bunuh -> berhenti.
-- [ ] Barghest: jalan biasa/diam -> diabaikan. Sprint dalam 16 blok -> mengejar. Tekan sneak saat dikejar -> berhenti & target lepas. Pukul saat sneak -> tetap membalas.
-- [ ] Barghest tidak mengejar player creative/spectator.
-- [ ] Hound Dog: `/locate`/jelajah Overworld lama -> tidak muncul. Spirit World -> muncul. Spawn egg & `/summon` di Overworld -> tetap berhasil.
-- [ ] Muat ulang dunia: tidak ada perilaku ganda (aktifkan `debugLog`, pastikan hanya satu goal kita per mob).
+- [ ] Log startup bersih dari `[config] ... tidak ditemukan`.
+- [ ] Leech Lizard: dekati -> tidak menyerang; pukul -> membalas.
+- [ ] Barghest Overworld: diam/jalan -> diabaikan; sprint dalam 16 blok -> mengejar; sneak -> berhenti; pukul -> membalas.
+- [ ] Barghest di dimensi lain: perilaku asli.
+- [ ] Hound Dog Overworld: tidak menyerang sampai dipukul. Hound Dog Spirit World: hostile seperti aslinya.
+- [ ] Muat ulang dunia: tidak ada goal ganda (`debugLog`).
 - [ ] Dedicated server tanpa crash.
 
-## Risiko & kompatibilitas
-- Tensura mengganti ID entity/dimensi/modId -> tweak berhenti diam-diam (hanya WARN di log); update config.
-- Mob yang mengimplementasi agresi di `aiStep`/override `setTarget` atau Brain AI (bukan GoalSelector) tidak terpengaruh langkah (a); jaring `LivingChangeTargetEvent` membantu tapi tidak menjamin. Aktifkan `debugLog` untuk melihat goal aslinya. Jika benar-benar perlu, baru pakai Mixin.
-- Mob yang sudah menyerang lewat goal serangan custom tetap butuh target; tanpa target mereka idle (sesuai tujuan).
-- Mod lain yang juga mengutak-atik goal mob yang sama bisa konflik (urutan event).
-- `barghestDetectionRange` dibaca ulang tiap `canUse`; perubahan `aggro*` berlaku langsung.
-- Biome modifier tidak bisa di-toggle lewat config; toggle `houndDogSpiritWorldOnly` hanya mematikan pengecekan kode.
+## Risiko
+- Tensura mengganti ID entity/dimensi/modId -> tweak berhenti (WARN di log).
+- Titik API yang mungkin perlu disesuaikan saat compile: `LivingChangeTargetEvent`, `LivingIncomingDamageEvent`, `EntityTickEvent.Post`, `MobSpawnEvent.PositionCheck.Result`, `defineListAllowEmpty`.
+- Mod lain yang mengubah goal mob yang sama bisa konflik.
+- `blockUnprovokedDamage` membuat serangan mob netral tanpa efek; matikan jika tidak diinginkan.

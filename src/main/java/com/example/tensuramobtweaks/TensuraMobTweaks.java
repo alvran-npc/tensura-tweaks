@@ -1,6 +1,7 @@
 package com.example.tensuramobtweaks;
 
 import com.example.tensuramobtweaks.config.TweaksConfig;
+import com.example.tensuramobtweaks.event.DebugCommands;
 import com.example.tensuramobtweaks.event.MobBehaviorEvents;
 import com.example.tensuramobtweaks.event.SpawnRestrictionEvents;
 import com.example.tensuramobtweaks.event.StartupValidationEvents;
@@ -26,6 +27,9 @@ public class TensuraMobTweaks {
         // Semua handler berjalan di game bus (NeoForge.EVENT_BUS) dan hanya menyentuh sisi server.
         NeoForge.EVENT_BUS.addListener(MobBehaviorEvents::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(MobBehaviorEvents::onChangeTarget);
+        NeoForge.EVENT_BUS.addListener(MobBehaviorEvents::onEntityTick);
+        NeoForge.EVENT_BUS.addListener(MobBehaviorEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(DebugCommands::onRegister);
         NeoForge.EVENT_BUS.addListener(SpawnRestrictionEvents::onFinalizeSpawn);
         NeoForge.EVENT_BUS.addListener(SpawnRestrictionEvents::onPositionCheck);
         NeoForge.EVENT_BUS.addListener(StartupValidationEvents::onServerStarted);

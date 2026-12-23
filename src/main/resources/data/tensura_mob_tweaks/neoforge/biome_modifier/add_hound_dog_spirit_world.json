@@ -1,0 +1,13 @@
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "replace_me" }
+  ],
+  "type": "neoforge:add_spawns",
+  "biomes": "replace_me:spirit_world_biome",
+  "spawners": {
+    "type": "replace_me:hound_dog",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

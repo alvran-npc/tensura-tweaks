@@ -32,8 +32,8 @@ ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="${mythicism_mod_id}"
+modId="${mysticism_mod_id}"
 type="required"
-versionRange="${mythicism_version_range}"
+versionRange="${mysticism_version_range}"
 ordering="AFTER"
 side="BOTH"

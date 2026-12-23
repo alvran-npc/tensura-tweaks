@@ -27,7 +27,7 @@ tensura_mob_tweaks/
 ```
 
 ## Mencari ID (wajib)
-1. **modId & versi**: buka jar Tensura dengan 7-Zip/`unzip` -> `META-INF/neoforge.mods.toml` -> salin `modId` dan `version` ke `gradle.properties` (`tensura_mod_id`, `mythicism_mod_id`, rentang versi).
+1. **modId & versi**: buka jar Tensura dengan 7-Zip/`unzip` -> `META-INF/neoforge.mods.toml` -> salin `modId` dan `version` ke `gradle.properties` (`tensura_mod_id`, `mysticism_mod_id`, rentang versi).
 2. **ID entity**: di dalam game ketik `/summon ` lalu lihat autocomplete (`/summon tensura:` dst). Atau lihat `assets/<modId>/lang/en_us.json`, cari key `entity.<modId>.<id>`.
 3. **Dimensi Spirit World**: ketik `/execute in ` lalu lihat autocomplete dimensi, atau lihat folder `data/<modId>/dimension/` di jar.
 4. **Biome Spirit World**: folder `data/<modId>/worldgen/biome/`.
@@ -39,7 +39,7 @@ tensura_mob_tweaks/
 ```
 ./gradlew build
 ```
-Jar: `build/libs/tensura_mob_tweaks-1.0.0.jar` -> taruh di folder `mods/` bersama Tensura: Reincarnated dan Mythicism (server dan client).
+Jar: `build/libs/tensura_mob_tweaks-1.0.0.jar` -> taruh di folder `mods/` bersama Tensura: Reincarnated dan Mysticism (server dan client).
 Dev run: `./gradlew runClient` / `./gradlew runServer`.
 
 ## Config (`config/tensura_mob_tweaks-common.toml`)

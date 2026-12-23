@@ -60,8 +60,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_description        : mod_description,
             tensura_mod_id         : tensura_mod_id,
             tensura_version_range  : tensura_version_range,
-            mythicism_mod_id       : mythicism_mod_id,
-            mythicism_version_range: mythicism_version_range
+            mysticism_mod_id       : mysticism_mod_id,
+            mysticism_version_range: mysticism_version_range
     ]
     inputs.properties replaceProperties
     expand replaceProperties
